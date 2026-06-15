@@ -1,122 +1,32 @@
-# APEX — install it on your phone
+# APEX
 
-This is your fitness app as a real, installable web app (a "PWA"). It runs
-fully offline once installed, costs nothing, and makes zero network calls.
-All your data (workouts, splits, nutrition, photos) is stored privately on
-your own device.
+A fitness tracker I built for myself because I got tired of paying for ones that barely did anything.
 
-You'll do three things: **build it**, **put it online (free)**, and
-**install it** on your phone. Total time: ~20 minutes. You only need a
-computer with Node.js for the build step.
+If you look at most workout and macro apps, what they actually do is pretty simple: you log your sets, you count your protein, you tap a box when you finish. Useful stuff, but not complicated. What bugged me was being asked for $10 a month to do it. So one weekend I decided to just build my own, and this is the result — everything I actually use, none of the paywalls, and it costs nothing to run.
 
----
+It installs to your phone's home screen like a normal app and works completely offline. No account, no servers, no subscription. Everything you log stays on your own phone.
 
-## What you need first (one time)
+## What it does
 
-Install **Node.js** (this gives you the `npm` command used below):
+- Logs workouts set by set — reps, weight, and a rest timer that starts on its own when you check off a set. It also shows your numbers from last time so you know what to beat.
+- Runs your split for you. You tell it your rotation (mine's Push / Pull / Legs / Upper / Lower) and it tells you what to train that day, moving to the next one every time you finish a session.
+- Tracks calories and macros against daily targets, with a water tracker you can set to whatever your own bottle size is.
+- Has a macro calculator: put in your stats and your goal weight by a certain date, and it figures out the calories and protein / carbs / fat you should be hitting to get there.
+- Keeps progress photos tagged by the date you took them, so you can actually watch things change over time.
 
-- Go to https://nodejs.org and download the "LTS" version.
-- Run the installer, click through the defaults.
-- To confirm it worked, open a terminal and type `node -v` — you should see
-  a version number like `v20.x` or `v22.x`.
+## How it's built
 
-Opening a terminal:
-- **Mac:** press Cmd+Space, type "Terminal", hit Enter.
-- **Windows:** press the Start key, type "PowerShell", hit Enter.
+It's a React app with no UI libraries — every component and the whole dark theme is hand-built. Vite bundles it and turns it into an installable PWA. There's no backend anywhere: normal data lives in your browser's localStorage and progress photos go into IndexedDB, so nothing ever leaves your device. That's also the reason it can stay free.
 
----
+## Running it yourself
 
-## Step 1 — Build the app
-
-In the terminal, go into this folder and run two commands. (Replace the path
-with wherever you unzipped this `apex` folder.)
+You'll need [Node.js](https://nodejs.org). Then, from the project folder:
 
 ```bash
-cd path/to/apex
 npm install
 npm run build
 ```
 
-- `npm install` downloads the build tools (one time, ~30 seconds).
-- `npm run build` creates a `dist` folder — that folder IS your finished app.
+That creates a `dist` folder, which is the finished app. Drop that folder onto any static host (I used Netlify's drag-and-drop page), open the link on your phone, and choose "Add to Home Screen." That's it.
 
-When it finishes you'll see a `dist` folder appear inside `apex`. That's all
-you need for the next step.
-
-> Want to preview it on your computer first? Run `npm run preview` and open
-> the link it prints (something like `http://localhost:4173`).
-
----
-
-## Step 2 — Put it online for free (Netlify, no account-command needed)
-
-The easiest way, no command line:
-
-1. Go to https://app.netlify.com/drop
-2. Drag the **`dist`** folder (the one you just built) onto that page.
-3. Netlify uploads it and gives you a link like
-   `https://random-name-123.netlify.app`. That's your live app.
-4. (Optional) Make a free Netlify account to rename the link to something
-   like `https://my-apex.netlify.app` and keep it permanently.
-
-> Prefer Vercel or Cloudflare Pages? Same idea — both have free drag-and-drop
-> or folder-deploy options. Point them at the `dist` folder.
->
-> Using **GitHub Pages** instead? Open `vite.config.js` and change
-> `base: "/"` to `base: "/your-repo-name/"`, then rebuild before deploying.
-
----
-
-## Step 3 — Install it on your phone
-
-Open that Netlify link in your phone's browser, then add it to your home
-screen:
-
-**iPhone (use Safari):**
-1. Open the link in Safari.
-2. Tap the Share button (the square with an arrow).
-3. Scroll down, tap **"Add to Home Screen"**, then **Add**.
-4. APEX now has its own icon and opens full-screen like a normal app.
-
-**Android (use Chrome):**
-1. Open the link in Chrome.
-2. Tap the **⋮** menu (top right).
-3. Tap **"Add to Home screen"** / **"Install app"**, then confirm.
-
-That's it. Launch it from the icon and it works offline.
-
----
-
-## Good to know
-
-- **Your data is local.** Workouts/splits/nutrition live in your browser
-  storage; progress photos live in your phone's IndexedDB. Nothing is uploaded
-  anywhere. The flip side: clearing the installed app's data, or deleting it,
-  removes your history. There's no cloud backup (by design — that's what keeps
-  it free and private).
-- **Updating the app later.** If I give you new code, just rebuild
-  (`npm run build`) and drag the new `dist` folder to Netlify again. The
-  installed app updates itself next time you open it.
-- **It's already a clean base for the App Store later.** If you ever want APEX
-  in the Apple App Store / Google Play, this same project wraps into a native
-  shell with Capacitor — no rewrite needed.
-
----
-
-## Project layout (for the curious)
-
-```
-apex/
-  index.html          app shell + iOS install meta tags
-  package.json        dependencies and the build scripts
-  vite.config.js      build config + PWA/manifest settings
-  src/
-    main.jsx          boots the React app
-    App.jsx           the entire app (all features)
-    index.css         page background / full-height setup
-  public/
-    icon-192.png      app icons (home screen)
-    icon-512.png
-    apple-touch-icon.png
-    favicon.svg
-```
+If you just want to poke at it on your computer first, `npm run dev` and open the link it prints.
